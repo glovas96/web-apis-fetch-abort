@@ -1,0 +1,26 @@
+body {
+  font-family: system-ui, sans-serif;
+  background: #edf0f4;
+  margin: 0;
+  padding: 1.25rem;
+}
+
+.wrap {
+  max-width: 40rem;
+}
+
+.note {
+  color: #555;
+}
+
+pre.log {
+  background: #fff;
+  border: 1px solid #c0c8d0;
+  padding: 0.75rem;
+  min-height: 5rem;
+  font-size: 0.85rem;
+}
+
+button {
+  margin-right: 0.5rem;
+}
