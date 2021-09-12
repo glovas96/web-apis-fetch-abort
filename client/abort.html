@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>abort</title>
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <p><a href="index.html">index</a></p>
+      <h1>Abort slow fetch</h1>
+      <button type="button" id="start">start /slow</button>
+      <button type="button" id="cancel">abort</button>
+      <pre class="log" id="log"></pre>
+    </div>
+    <script type="module">
+      import { API, logLine } from './fetch-helpers.js';
+
+      const logEl = document.getElementById('log');
+      let ctrl;
+
+      document.getElementById('start').addEventListener('click', async () => {
+        logEl.textContent = '';
+        ctrl = new AbortController();
+        logLine(logEl, 'fetch start');
+        try {
+          const res = await fetch(`${API}/slow`, { signal: ctrl.signal });
+          const data = await res.json();
+          logLine(logEl, `done ${JSON.stringify(data)}`);
+        } catch (err) {
+          logLine(logEl, err.name === 'AbortError' ? 'AbortError' : String(err));
+        }
+      });
+
+      document.getElementById('cancel').addEventListener('click', () => {
+        if (ctrl) ctrl.abort();
+        logLine(logEl, 'abort() called');
+      });
+    </script>
+  </body>
+</html>
