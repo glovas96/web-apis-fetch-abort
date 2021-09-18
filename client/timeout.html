@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>timeout</title>
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <p><a href="index.html">index</a></p>
+      <h1>Таймаут 800ms на /slow</h1>
+      <button type="button" id="run">run</button>
+      <pre class="log" id="log"></pre>
+    </div>
+    <script type="module">
+      import { API, fetchWithTimeout, logLine } from './fetch-helpers.js';
+
+      const logEl = document.getElementById('log');
+      document.getElementById('run').addEventListener('click', async () => {
+        logEl.textContent = '';
+        try {
+          const res = await fetchWithTimeout(`${API}/slow`, 800);
+          logLine(logEl, `unexpected ok ${res.status}`);
+        } catch (err) {
+          logLine(logEl, err.name === 'AbortError' ? 'timeout → AbortError' : String(err));
+        }
+      });
+    </script>
+  </body>
+</html>

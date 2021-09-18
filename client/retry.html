@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>retry</title>
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <p><a href="index.html">index</a></p>
+      <h1>Retry /fail → /ok</h1>
+      <p class="note">Скрипт ходит на /fail дважды, затем на /ok — имитация retry по разным URL.</p>
+      <button type="button" id="run">run scripted retry</button>
+      <pre class="log" id="log"></pre>
+    </div>
+    <script type="module">
+      import { API, logLine } from './fetch-helpers.js';
+
+      const logEl = document.getElementById('log');
+      const urls = [`${API}/fail`, `${API}/fail`, `${API}/ok`];
+
+      async function scriptedRetry() {
+        let lastErr;
+        for (let i = 0; i < urls.length; i += 1) {
+          const ctrl = new AbortController();
+          try {
+            logLine(logEl, `try ${i + 1} ${urls[i]}`);
+            const res = await fetch(urls[i], { signal: ctrl.signal });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+          } catch (err) {
+            lastErr = err;
+            logLine(logEl, `fail: ${err.message}`);
+          }
+        }
+        throw lastErr;
+      }
+
+      document.getElementById('run').addEventListener('click', async () => {
+        logEl.textContent = '';
+        try {
+          const data = await scriptedRetry();
+          logLine(logEl, `success ${JSON.stringify(data)}`);
+        } catch (err) {
+          logLine(logEl, `gave up ${err.message}`);
+        }
+      });
+    </script>
+  </body>
+</html>
